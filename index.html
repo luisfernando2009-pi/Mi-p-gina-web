@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amigo Secreto</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      /* Fondo dividido idéntico al video: verde arriba, terracota abajo */
+      background: linear-gradient(to bottom, #4DA64D 0%, #4DA64D 42%, #D66847 42%, #D66847 100%);
+      padding: 40px 16px;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 2px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      padding: 48px 28px 20px 28px;
+      margin-top: 24px;
+    }
+
+    /* Círculo superior con el ícono de regalo */
+    .gift-badge {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 68px;
+      background-color: #283136;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .gift-badge svg {
+      width: 34px;
+      height: 34px;
+      stroke: #ffffff;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Lista de jugadores */
+    .players-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .player-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background-color: #E8E8E8;
+      border-radius: 2px;
+      height: 40px;
+      padding: 0 12px;
+    }
+
+    .input-wrapper svg {
+      width: 18px;
+      height: 18px;
+      fill: #1A1A1A;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 14px;
+      color: #222222;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #9E9E9E;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: #222222;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      transition: opacity 0.2s;
+    }
+
+    .remove-btn:hover {
+      opacity: 0.6;
+    }
+
+    /* Botones principales */
+    .btn {
+      width: 100%;
+      height: 40px;
+      border: none;
+      border-radius: 2px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: filter 0.2s;
+    }
+
+    .btn:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-add {
+      background: linear-gradient(to bottom, #CCCCCC, #B3B3B3);
+      color: #283136;
+      margin-bottom: 10px;
+    }
+
+    .btn-start {
+      background: linear-gradient(to bottom, #3E4A50, #232B2F);
+      color: #FFFFFF;
+      margin-bottom: 24px;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: #E0E0E0;
+      margin: 0 -28px 14px -28px;
+    }
+
+    .btn-reset {
+      background: transparent;
+      color: #283136;
+      height: 32px;
+    }
+
+    /* Vista de resultados / enlaces */
+    .hidden {
+      display: none !important;
+    }
+
+    .results-title {
+      text-align: center;
+      color: #283136;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .results-subtitle {
+      text-align: center;
+      color: #666666;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    .result-item {
+      background: #F4F4F4;
+      border-radius: 4px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .result-name {
+      font-weight: 600;
+      font-size: 14px;
+      color: #283136;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+
+    .btn-copy {
+      background-color: #283136;
+      color: #ffffff;
+    }
+
+    .btn-wa {
+      background-color: #25D366;
+      color: #ffffff;
+    }
+
+    /* Vista individual cuando un jugador abre su enlace */
+    .reveal-box {
+      text-align: center;
+      padding: 10px 0 20px 0;
+    }
+
+    .reveal-greeting {
+      font-size: 15px;
+      color: #555555;
+      margin-bottom: 14px;
+    }
+
+    .secret-target {
+      background: #F4F4F4;
+      border: 2px dashed #4DA64D;
+      border-radius: 6px;
+      padding: 20px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #283136;
+      margin: 16px 0;
+    }
+
+    .error-msg {
+      color: #D66847;
+      font-size: 12px;
+      text-align: center;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <!-- Ícono superior de regalo -->
+    <div class="gift-badge">
+      <svg viewBox="0 0 24 24">
+        <polyline points="20 12 20 22 4 22 4 12"></polyline>
+        <rect x="2" y="7" width="20" height="5"></rect>
+        <line x1="12" y1="22" x2="12" y2="7"></line>
+        <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+        <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+      </svg>
+    </div>
+
+    <!-- VISTA 1: Formulario principal -->
+    <div id="setup-view">
+      <div id="players-list" class="players-list"></div>
+      <div id="error-msg" class="error-msg hidden"></div>
+
+      <button type="button" class="btn btn-add" onclick="addPlayerInput()">AÑADIR JUGADOR</button>
+      <button type="button" class="btn btn-start" onclick="startGame()">EMPEZAR JUEGO</button>
+
+      <div class="divider"></div>
+      <button type="button" class="btn btn-reset" onclick="resetGame()">REINICIAR JUEGO</button>
+    </div>
+
+    <!-- VISTA 2: Enlaces generados para cada jugador -->
+    <div id="links-view" class="hidden">
+      <div class="results-title">¡Sorteo realizado!</div>
+      <div class="results-subtitle">Envía a cada jugador su enlace privado para que descubra a quién regalar.</div>
+      <div id="results-list"></div>
+
+      <div class="divider" style="margin-top: 20px;"></div>
+      <button type="button" class="btn btn-reset" onclick="resetGame()">REINICIAR JUEGO</button>
+    </div>
+
+    <!-- VISTA 3: Pantalla secreta al abrir un enlace -->
+    <div id="reveal-view" class="hidden">
+      <div class="reveal-box">
+        <p class="reveal-greeting">Hola, <strong id="giver-name"></strong></p>
+        <p style="font-size: 13px; color: #666;">Presiona el botón para descubrir a tu Amigo Secreto:</p>
+
+        <div id="secret-box" class="secret-target hidden"></div>
+
+        <button id="reveal-btn" type="button" class="btn btn-start" style="margin-top: 16px;" onclick="showSecret()">
+          VER MI AMIGO SECRETO
+        </button>
+      </div>
+
+      <div class="divider"></div>
+      <button type="button" class="btn btn-reset" onclick="goHome()">CREAR UN NUEVO SORTEO</button>
+    </div>
+  </div>
+
+  <script>
+    const playersList = document.getElementById("players-list");
+    const errorMsg = document.getElementById("error-msg");
+    let decodedSecret = "";
+
+    // Ícono SVG de silueta de usuario
+    const userIconSVG = `
+      <svg viewBox="0 0 24 24">
+        <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+      </svg>
+    `;
+
+    // Añadir fila de jugador
+    function addPlayerInput(value = "") {
+      const row = document.createElement("div");
+      row.className = "player-row";
+      row.innerHTML = `
+        <div class="input-wrapper">
+          ${userIconSVG}
+          <input type="text" placeholder="Nombre del jugador" value="${value}" />
+        </div>
+        <button type="button" class="remove-btn" title="Eliminar" onclick="removePlayerInput(this)">X</button>
+      `;
+      playersList.appendChild(row);
+    }
+
+    // Eliminar fila de jugador
+    function removePlayerInput(button) {
+      if (playersList.children.length > 2) {
+        button.parentElement.remove();
+      } else {
+        showError("Debe haber al menos 2 jugadores.");
+      }
+    }
+
+    // Iniciar con 5 campos vacíos como en la imagen
+    function initDefaultInputs() {
+      playersList.innerHTML = "";
+      for (let i = 0; i < 5; i++) {
+        addPlayerInput();
+      }
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove("hidden");
+      setTimeout(() => errorMsg.classList.add("hidden"), 3500);
+    }
+
+    // Algoritmo de mezcla sin que nadie se toque a sí mismo (Derangement)
+    function shuffleAssignments(names) {
+      let receivers = [...names];
+      let valid = false;
+
+      while (!valid) {
+        for (let i = receivers.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
+        }
+        valid = names.every((giver, idx) => giver !== receivers[idx]);
+      }
+
+      return names.map((giver, idx) => ({
+        giver,
+        receiver: receivers[idx]
+      }));
+    }
+
+    // Codificar datos en Base64 seguro para URL
+    function encodePayload(giver, receiver) {
+      const json = JSON.stringify({ g: giver, r: receiver });
+      return btoa(encodeURIComponent(json));
+    }
+
+    function decodePayload(code) {
+      try {
+        const json = decodeURIComponent(atob(code));
+        return JSON.parse(json);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Ejecutar sorteo y mostrar enlaces
+    function startGame() {
+      const inputs = Array.from(playersList.querySelectorAll("input"));
+      const names = inputs.map(i => i.value.trim()).filter(n => n !== "");
+
+      if (names.length < 3) {
+        showError("Ingresa al menos 3 jugadores para hacer el sorteo.");
+        return;
+      }
+
+      const uniqueNames = new Set(names.map(n => n.toLowerCase()));
+      if (uniqueNames.size !== names.length) {
+        showError("Hay nombres repetidos. Diferéncialos (ej. Ana M.).");
+        return;
+      }
+
+      const pairs = shuffleAssignments(names);
+      const resultsList = document.getElementById("results-list");
+      resultsList.innerHTML = "";
+
+      const baseUrl = window.location.origin + window.location.pathname;
+
+      pairs.forEach(pair => {
+        const token = encodePayload(pair.giver, pair.receiver);
+        const link = `${baseUrl}?s=${token}`;
+
+        const item = document.createElement("div");
+        item.className = "result-item";
+        item.innerHTML = `
+          <div class="result-name">🎁 ${pair.giver}</div>
+          <div class="result-actions">
+            <button type="button" class="btn-small btn-copy" onclick="copyLink(this, '${link}')">Copiar link</button>
+            <button type="button" class="btn-small btn-wa" onclick="shareWhatsApp('${pair.giver}', '${link}')">WhatsApp</button>
+          </div>
+        `;
+        resultsList.appendChild(item);
+      });
+
+      document.getElementById("setup-view").classList.add("hidden");
+      document.getElementById("links-view").classList.remove("hidden");
+    }
+
+    function copyLink(btn, url) {
+      navigator.clipboard.writeText(url).then(() => {
+        const originalText = btn.textContent;
+        btn.textContent = "¡Copiado!";
+        setTimeout(() => (btn.textContent = originalText), 2000);
+      });
+    }
+
+    function shareWhatsApp(giver, url) {
+      const text = encodeURIComponent(`¡Hola ${giver}! 🎁 Aquí tienes tu enlace secreto para ver a quién te tocó regalar en el Amigo Secreto:\n${url}`);
+      window.open(`https://wa.me/?text=${text}`, "_blank");
+    }
+
+    function resetGame() {
+      initDefaultInputs();
+      document.getElementById("links-view").classList.add("hidden");
+      document.getElementById("reveal-view").classList.add("hidden");
+      document.getElementById("setup-view").classList.remove("hidden");
+    }
+
+    function goHome() {
+      window.location.href = window.location.origin + window.location.pathname;
+    }
+
+    function showSecret() {
+      const box = document.getElementById("secret-box");
+      box.textContent = `🎁 ${decodedSecret}`;
+      box.classList.remove("hidden");
+      document.getElementById("reveal-btn").classList.add("hidden");
+    }
+
+    // Comprobar si alguien entró mediante un enlace secreto (?s=...)
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const token = params.get("s");
+
+      if (token) {
+        const data = decodePayload(token);
+        if (data && data.g && data.r) {
+          document.getElementById("giver-name").textContent = data.g;
+          decodedSecret = data.r;
+          document.getElementById("setup-view").classList.add("hidden");
+          document.getElementById("reveal-view").classList.remove("hidden");
+          return;
+        }
+      }
+
+      initDefaultInputs();
+    });
+  </script>
+</body>
+</html>
